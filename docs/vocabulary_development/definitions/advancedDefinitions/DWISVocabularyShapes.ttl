@@ -22,11 +22,50 @@ Two kinds of shapes are provided:
          dwissh:MySPPShape a sh:NodeShape ;
              sh:targetClass ddhub:SPP ;
              sh:node dwissh:HydraulicSignalMotive .
-"""@EN.
+"""@EN ;
+    sh:declare [
+        sh:prefix    "ddhub" ;
+        sh:namespace "http://ddhub.no/"^^xsd:anyURI
+    ] .
 
 #################################################################
 #    1. Structural shapes
 #################################################################
+
+# ── DrillingDataPointShape ──────────────────────────────────────
+# Validates that all MeasurableQuantities of a DrillingDataPoint share the same
+# base Quantity.  Cannot be expressed as an OWL 2 DL functional-property axiom
+# because the head property of a chain is non-simple.
+dwissh:DrillingDataPointShape
+    a sh:NodeShape ;
+    sh:targetClass ddhub:DrillingDataPoint ;
+    rdfs:label "DrillingDataPoint shape"@EN ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "All MeasurableQuantities of a DrillingDataPoint must share the same base Quantity."@EN ;
+        sh:prefixes <http://ddhub.no/DWISVocabularyShapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this ddhub:IsOfMeasurableQuantity ?mq1 .
+                $this ddhub:IsOfMeasurableQuantity ?mq2 .
+                ?mq1 ddhub:IsOfBaseQuantity ?q1 .
+                ?mq2 ddhub:IsOfBaseQuantity ?q2 .
+                FILTER ( ?q1 != ?q2 )
+            }
+        """
+    ] .
+
+dwissh:MeasurableQuantityShape
+    a sh:NodeShape ;
+    sh:targetClass ddhub:MeasurableQuantity ;
+    rdfs:label "MeasurableQuantity shape"@EN ;
+    sh:property [
+        sh:path     ddhub:IsOfBaseQuantity ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class    ddhub:Quantity ;
+        sh:message  "A MeasurableQuantity must be related to exactly one base Quantity via IsOfBaseQuantity."@EN
+    ] .
 
 dwissh:MeasurableQuantityUnitAssociationShape
     a sh:NodeShape ;

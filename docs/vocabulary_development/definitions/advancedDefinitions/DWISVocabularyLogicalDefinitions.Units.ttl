@@ -20,6 +20,9 @@ ddhub:AssociatesMeasurableQuantity a owl:FunctionalProperty.
 # Each MeasurableQuantityUnitAssociation links to at most one Unit.
 ddhub:AssociatesUnit a owl:FunctionalProperty.
 
+# Each MeasurableQuantity is grounded in exactly one base Quantity.
+#ddhub:IsOfBaseQuantity a owl:FunctionalProperty.
+
 # IsOfBaseQuantity and HasMeasurableQuantity are reciprocal, as stated in their comments.
 #ddhub:IsOfBaseQuantity owl:inverseOf ddhub:HasMeasurableQuantity.
 
@@ -77,11 +80,29 @@ ddhub:IsUnitForQuantity owl:propertyChainAxiom (
 #        ⊆  DDP —[IsOfMeasurableQuantity]→ MQ
 # The last step uses IsUnitForMeasurableQuantity so the chain only fires when
 # the unit is linked to a MeasurableQuantity, not a plain Quantity.
-ddhub:IsOfMeasurableQuantity owl:propertyChainAxiom (
-    ddhub:HasValue
-    ddhub:HasUnitOfMeasure
-    ddhub:IsUnitForMeasurableQuantity
-).
+#ddhub:IsOfMeasurableQuantity owl:propertyChainAxiom (
+#    ddhub:HasValue
+#    ddhub:HasUnitOfMeasure
+#    ddhub:IsUnitForQuantity
+#).
+
+# Derived property: the base Quantity reached from a DrillingDataPoint through any
+# of its MeasurableQuantities.
+# Chain: DDP —[IsOfMeasurableQuantity]→ MQ —[IsOfBaseQuantity]→ Q
+#        ⊆  DDP —[IsOfBaseQuantityOfDataPoint]→ Q
+# NOTE: owl:FunctionalProperty cannot be combined with a property chain axiom in
+# OWL 2 DL (non-simple property restriction).  The consistency rule — all linked
+# MeasurableQuantities must share the same base Quantity — is enforced by the
+# SHACL SPARQLConstraint dwissh:DrillingDataPointShape in DWISVocabularyShapes.ttl.
+#ddhub:IsOfBaseQuantityOfDataPoint a owl:ObjectProperty;
+#    rdfs:domain ddhub:DrillingDataPoint;
+#    rdfs:range  ddhub:Quantity.
+
+#ddhub:IsOfBaseQuantityOfDataPoint owl:propertyChainAxiom (
+#    ddhub:IsOfMeasurableQuantity
+#    ddhub:IsOfBaseQuantity
+#).
+
 
 #################################################################
 #    Necessary conditions (rdfs:subClassOf restrictions)
@@ -176,6 +197,7 @@ ddhub:Unit owl:hasKey (
     ddhub:IsUnitForQuantity
     ddhub:ConversionFactorA
     ddhub:ConversionFactorB
+    ddhub:Symbol
 ).
 
 #################################################################
