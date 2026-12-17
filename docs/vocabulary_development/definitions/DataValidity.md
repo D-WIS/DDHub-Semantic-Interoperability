@@ -1,4 +1,4 @@
-- Description: This category groups the nouns and verbs used to describe when a drilling signal is valid. Typical cases include signals only valid off slips or downhole telemetry signals that are valid only while circulating.
+- Description: This category groups the nouns and verbs used to describe when a drilling signal is valid. Typical cases include signals only valid off slips or downhole telemetry signals that are valid only while circulating. It also groups the nouns and verbs used to rate the quality of a signal, so that the preferred signals can be used first.
 
 # NOUNS
 ## ValidityCondition <!-- NOUN -->
@@ -72,6 +72,25 @@ bitDepth IsConditionLeft bitDepthCondition
 maxDepthForSensor IsConditionRight bitDepthCondition
 ```
 This example makes validity depend on bit depth being below a sensor limit.
+## SignalRating <!-- NOUN -->
+- Display name: SignalRating
+- Parent class: DWISNoun
+- Attributes:
+  - RatingScore
+    - Type: double
+    - Description: The quality score given to the signal, between 0 (poor) and 1 (best). When several signals match the same query, those with the highest score should be used first.
+- Specialization:
+- Description: The opinion of one rater, typically an advisor, about the quality of one signal. It is used when the semantic description alone cannot tell good signals from poor ones, for example after a manual or visual inspection. A rating only expresses a preference, used to order signals: it does not state that a signal is invalid. There should be at most one rating per rater and per signal.
+- Examples:
+```dwis sppSignalRating
+DynamicDrillingSignal:sppSignal
+Advisor:drillingAdvisor
+SignalRating:sppSignalRating
+sppSignalRating.RatingScore = "0.90"
+sppSignalRating Rates sppSignal
+sppSignalRating IsRatedBy drillingAdvisor
+```
+This example records that the drilling advisor gives a score of 0.90 to a standpipe pressure signal.
 
 
 # VERBS
@@ -140,3 +159,30 @@ ValidityCondition:pumpPressureCondition
 downholePressure IsValidBy pumpPressureCondition
 ```
 This example binds the pump pressure condition as the validity constraint for downhole pressure.
+## Rates <!-- VERB -->
+- Display name: Rates
+- Parent verb: DWISVerb
+- Subject class: SignalRating
+- Object class: DrillingSignal
+- Description: Links a rating to the signal it is about.
+- Examples: 
+```dwis ratedSignal
+DynamicDrillingSignal:sppSignal
+SignalRating:sppSignalRating
+sppSignalRating.RatingScore = "0.90"
+sppSignalRating Rates sppSignal
+```
+This example states that the rating, with a score of 0.90, is about the standpipe pressure signal.
+## IsRatedBy <!-- VERB -->
+- Display name: IsRatedBy
+- Parent verb: DWISVerb
+- Subject class: SignalRating
+- Object class: DWISNoun
+- Description: Links a rating to the one who gave it, typically an advisor. The rater can be any node: an application that is already described as a DataProvider can reuse that same node here. It makes it possible to keep only the ratings from a given rater when several raters have rated the same signal.
+- Examples: 
+```dwis ratingAuthor
+Advisor:drillingAdvisor
+SignalRating:sppSignalRating
+sppSignalRating IsRatedBy drillingAdvisor
+```
+This example states that the rating was given by the drilling advisor.
