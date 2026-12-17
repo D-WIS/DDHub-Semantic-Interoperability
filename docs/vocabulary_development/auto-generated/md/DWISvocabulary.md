@@ -29,7 +29,7 @@ this category contains all nouns and verbs used to describe the rig's telemetry,
 
 ## DataValidity<!-- DEFINITION SET HEADER -->
 - Description: 
-This category groups the nouns and verbs used to describe when a drilling signal is valid. Typical cases include signals only valid off slips or downhole telemetry signals that are valid only while circulating.
+This category groups the nouns and verbs used to describe when a drilling signal is valid. Typical cases include signals only valid off slips or downhole telemetry signals that are valid only while circulating. It also groups the nouns and verbs used to rate the quality of a signal, so that the preferred signals can be used first.
 
 ## DrillingDataSemantics<!-- DEFINITION SET HEADER -->
 - Description: 
@@ -10475,6 +10475,54 @@ WHERE {
 }
 ```
 This example makes validity depend on bit depth being below a sensor limit.
+## SignalRating <!-- NOUN -->
+- Display name: SignalRating
+- Parent class: [DWISNoun](#DWISNoun)
+- Attributes:
+  - RatingScore
+    - Type: double
+    - Description: The quality score given to the signal, between 0 (poor) and 1 (best). When several signals match the same query, those with the highest score should be used first.
+- Description: 
+The opinion of one rater, typically an advisor, about the quality of one signal. It is used when the semantic description alone cannot tell good signals from poor ones, for example after a manual or visual inspection. A rating only expresses a preference, used to order signals: it does not state that a signal is invalid. There should be at most one rating per rater and per signal.
+- Definition set: DataValidity
+- Examples:
+```dwis sppSignalRating
+DynamicDrillingSignal:sppSignal
+Advisor:drillingAdvisor
+SignalRating:sppSignalRating
+sppSignalRating.RatingScore = "0.90"
+sppSignalRating Rates sppSignal
+sppSignalRating IsRatedBy drillingAdvisor
+```
+An example semantic graph looks like as follow:
+```mermaid
+graph LR
+	N0000[sppSignal] -->|BelongsToClass| N0001(DynamicDrillingSignal) 
+	N0002[drillingAdvisor] -->|BelongsToClass| N0003(Advisor) 
+	N0004[sppSignalRating] -->|BelongsToClass| N0005(SignalRating) 
+	N0004[sppSignalRating] -->|RatingScore| N0006(("0.90")) 
+	N0004[sppSignalRating] -->|Rates| N0000((sppSignal)) 
+	N0004[sppSignalRating] -->|IsRatedBy| N0002((drillingAdvisor)) 
+```
+An example SparQL query looks like this:
+```sparql
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ddhub: <http://ddhub.no/>
+PREFIX quantity: <http://ddhub.no/UnitAndQuantity>
+SELECT ?sppSignalRating
+WHERE {
+	?sppSignal rdf:type ddhub:DynamicDrillingSignal .
+	?drillingAdvisor rdf:type ddhub:Advisor .
+	?sppSignalRating rdf:type ddhub:SignalRating .
+	?sppSignalRating ddhub:RatingScore ?Attribute000 .
+  FILTER (
+	?Attribute000 = "0.90"
+	&& 	?Attribute001 = sppSignal
+	&& 	?Attribute002 = drillingAdvisor
+  )
+}
+```
+This example records that the drilling advisor gives a score of 0.90 to a standpipe pressure signal.
 ## DataType <!-- NOUN -->
 - Display name: Data Type
 - Parent class: [DWISNoun](#DWISNoun)
@@ -94498,6 +94546,82 @@ WHERE {
 }
 ```
 This example binds the pump pressure condition as the validity constraint for downhole pressure.
+## Rates <!-- VERB -->
+- Display name: Rates
+- Parent verb: [DWISVerb](#DWISVerb)
+- Subject class: [SignalRating](#SignalRating)
+- Object class: [DrillingSignal](#DrillingSignal)
+- Definition set: DataValidity
+- Description: 
+Links a rating to the signal it is about.
+- Examples:
+```dwis ratedSignal
+DynamicDrillingSignal:sppSignal
+SignalRating:sppSignalRating
+sppSignalRating.RatingScore = "0.90"
+sppSignalRating Rates sppSignal
+```
+An example semantic graph looks like as follow:
+```mermaid
+graph LR
+	N0000[sppSignal] -->|BelongsToClass| N0001(DynamicDrillingSignal) 
+	N0002[sppSignalRating] -->|BelongsToClass| N0003(SignalRating) 
+	N0002[sppSignalRating] -->|RatingScore| N0004(("0.90")) 
+	N0002[sppSignalRating] -->|Rates| N0000((sppSignal)) 
+```
+An example SparQL query looks like this:
+```sparql
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ddhub: <http://ddhub.no/>
+PREFIX quantity: <http://ddhub.no/UnitAndQuantity>
+SELECT ?ratedSignal
+WHERE {
+	?sppSignal rdf:type ddhub:DynamicDrillingSignal .
+	?sppSignalRating rdf:type ddhub:SignalRating .
+	?sppSignalRating ddhub:RatingScore ?Attribute000 .
+  FILTER (
+	?Attribute000 = "0.90"
+	&& 	?Attribute001 = sppSignal
+  )
+}
+```
+This example states that the rating, with a score of 0.90, is about the standpipe pressure signal.
+## IsRatedBy <!-- VERB -->
+- Display name: IsRatedBy
+- Parent verb: [DWISVerb](#DWISVerb)
+- Subject class: [SignalRating](#SignalRating)
+- Object class: [DWISNoun](#DWISNoun)
+- Definition set: DataValidity
+- Description: 
+Links a rating to the one who gave it, typically an advisor. The rater can be any node: an application that is already described as a DataProvider can reuse that same node here. It makes it possible to keep only the ratings from a given rater when several raters have rated the same signal.
+- Examples:
+```dwis ratingAuthor
+Advisor:drillingAdvisor
+SignalRating:sppSignalRating
+sppSignalRating IsRatedBy drillingAdvisor
+```
+An example semantic graph looks like as follow:
+```mermaid
+graph LR
+	N0000[drillingAdvisor] -->|BelongsToClass| N0001(Advisor) 
+	N0002[sppSignalRating] -->|BelongsToClass| N0003(SignalRating) 
+	N0002[sppSignalRating] -->|IsRatedBy| N0000((drillingAdvisor)) 
+```
+An example SparQL query looks like this:
+```sparql
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ddhub: <http://ddhub.no/>
+PREFIX quantity: <http://ddhub.no/UnitAndQuantity>
+SELECT ?ratingAuthor
+WHERE {
+	?drillingAdvisor rdf:type ddhub:Advisor .
+	?sppSignalRating rdf:type ddhub:SignalRating .
+  FILTER (
+	?Attribute000 = drillingAdvisor
+  )
+}
+```
+This example states that the rating was given by the drilling advisor.
 ## HasDomain <!-- VERB -->
 - Display name: HasDomain
 - Parent verb: [DWISVerb](#DWISVerb)

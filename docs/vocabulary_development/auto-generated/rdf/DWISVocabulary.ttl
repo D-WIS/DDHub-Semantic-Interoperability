@@ -4405,8 +4405,8 @@ ddhub:DWISAdviceComposer a owl:Class;
 """@EN; 
                          rdfs:subClassOf ddhub:DWISInternalService. 
 ddhub:DWISAttributeCardinalityRestriction a owl:Class, owl:Restriction; 
-                                          owl:onClass ddhub:RunnableFunction, ddhub:JSonDataType, ddhub:Advisor, ddhub:BandPassFilter, ddhub:HighPassFilter, ddhub:LowPassFilter, ddhub:NumberOfSampleMovingAverage, ddhub:TimeWindowMovingAverage, ddhub:Buffering, ddhub:NumberOfItemsRangeExtraction, ddhub:TimeWindowRangeExtraction, ddhub:Resampling, ddhub:DataProvider, ddhub:Telemetry, ddhub:DrillingDataPoint, ddhub:DrillingSignal, ddhub:DynamicDrillingSignal, ddhub:InstrumentInstance, ddhub:DataEndPoint, ddhub:WitsMLTimeBasedLogEndPoint, ddhub:EndPointMapping, ddhub:HydraulicConnectedState, ddhub:HydraulicJunction, ddhub:InstrumentModel, ddhub:MeasurableQuantity, ddhub:MechanicalElementState, ddhub:OneDimensionalReferenceFrame, ddhub:Quantity, ddhub:Unit, ddhub:Clock, ddhub:SynchronizationGroup, ddhub:TimeWindow, ddhub:FullScaleUncertainty, ddhub:SensorUncertainty; 
-                                          owl:onProperty ddhub:IsAuxiliary, ddhub:SchemaURL, ddhub:MetaDataURL, ddhub:AdviceType, ddhub:MinFrequency, ddhub:MaxFrequency, ddhub:CutOffFrequency, ddhub:NumberOfSamples, ddhub:TimeWindow, ddhub:BufferingInterval, ddhub:NumberOfItems, ddhub:ResamplingRate, ddhub:ResamplingDelay, ddhub:Validity, ddhub:ProviderName, ddhub:NumberOfRepeaters, ddhub:DistanceBetweenRepeaters, ddhub:AverageDelayByRepeater, ddhub:IsValid, ddhub:Value, ddhub:TimeStampAtSource, ddhub:TimeStampAcquisition, ddhub:SerialNumber, ddhub:AssetIdentifier, ddhub:EndPointDescription, ddhub:WellUID, ddhub:WellName, ddhub:WellboreUID, ddhub:WellboreName, ddhub:LogUID, ddhub:LogName, ddhub:Mnemonic, ddhub:FixedIndices, ddhub:ValuesIndices, ddhub:MeasurementIndex, ddhub:LeftToRight, ddhub:RightToLeft, ddhub:ModelIdentifier, ddhub:ModelName, ddhub:MeaningfulPrecision, ddhub:PostiveUpward, ddhub:L, ddhub:M, ddhub:T, ddhub:I, ddhub:ThT, ddhub:N, ddhub:J, ddhub:Theta, ddhub:Omega, ddhub:SIUnit, ddhub:Symbol, ddhub:ConversionFactorA, ddhub:ConversionFactorB, ddhub:LeapSeconds, ddhub:Stratum, ddhub:NetworkSynchronizationLatencyAverage, ddhub:NetworkSynchronizationLatencyStandardDeviation, ddhub:Resolution, ddhub:MaximumFluctuations, ddhub:SynchronizationDelay, ddhub:SamplingRate, ddhub:Duration, ddhub:FullScale, ddhub:ProportionError, ddhub:Accuracy, ddhub:Precision; 
+                                          owl:onClass ddhub:RunnableFunction, ddhub:JSonDataType, ddhub:Advisor, ddhub:BandPassFilter, ddhub:HighPassFilter, ddhub:LowPassFilter, ddhub:NumberOfSampleMovingAverage, ddhub:TimeWindowMovingAverage, ddhub:Buffering, ddhub:NumberOfItemsRangeExtraction, ddhub:TimeWindowRangeExtraction, ddhub:Resampling, ddhub:DataProvider, ddhub:Telemetry, ddhub:SignalRating, ddhub:DrillingDataPoint, ddhub:DrillingSignal, ddhub:DynamicDrillingSignal, ddhub:InstrumentInstance, ddhub:DataEndPoint, ddhub:WitsMLTimeBasedLogEndPoint, ddhub:EndPointMapping, ddhub:HydraulicConnectedState, ddhub:HydraulicJunction, ddhub:InstrumentModel, ddhub:MeasurableQuantity, ddhub:MechanicalElementState, ddhub:OneDimensionalReferenceFrame, ddhub:Quantity, ddhub:Unit, ddhub:Clock, ddhub:SynchronizationGroup, ddhub:TimeWindow, ddhub:FullScaleUncertainty, ddhub:SensorUncertainty; 
+                                          owl:onProperty ddhub:IsAuxiliary, ddhub:SchemaURL, ddhub:MetaDataURL, ddhub:AdviceType, ddhub:MinFrequency, ddhub:MaxFrequency, ddhub:CutOffFrequency, ddhub:NumberOfSamples, ddhub:TimeWindow, ddhub:BufferingInterval, ddhub:NumberOfItems, ddhub:ResamplingRate, ddhub:ResamplingDelay, ddhub:Validity, ddhub:ProviderName, ddhub:NumberOfRepeaters, ddhub:DistanceBetweenRepeaters, ddhub:AverageDelayByRepeater, ddhub:RatingScore, ddhub:IsValid, ddhub:Value, ddhub:TimeStampAtSource, ddhub:TimeStampAcquisition, ddhub:SerialNumber, ddhub:AssetIdentifier, ddhub:EndPointDescription, ddhub:WellUID, ddhub:WellName, ddhub:WellboreUID, ddhub:WellboreName, ddhub:LogUID, ddhub:LogName, ddhub:Mnemonic, ddhub:FixedIndices, ddhub:ValuesIndices, ddhub:MeasurementIndex, ddhub:LeftToRight, ddhub:RightToLeft, ddhub:ModelIdentifier, ddhub:ModelName, ddhub:MeaningfulPrecision, ddhub:PostiveUpward, ddhub:L, ddhub:M, ddhub:T, ddhub:I, ddhub:ThT, ddhub:N, ddhub:J, ddhub:Theta, ddhub:Omega, ddhub:SIUnit, ddhub:Symbol, ddhub:ConversionFactorA, ddhub:ConversionFactorB, ddhub:LeapSeconds, ddhub:Stratum, ddhub:NetworkSynchronizationLatencyAverage, ddhub:NetworkSynchronizationLatencyStandardDeviation, ddhub:Resolution, ddhub:MaximumFluctuations, ddhub:SynchronizationDelay, ddhub:SamplingRate, ddhub:Duration, ddhub:FullScale, ddhub:ProportionError, ddhub:Accuracy, ddhub:Precision; 
                                           owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger. 
 ddhub:DWISBlackboard a owl:Class; 
                      rdfs:comment """The DWIS blackboard is a shared data structure that allows different DWIS components to share information and coordinate their activities.
@@ -8600,6 +8600,12 @@ ddhub:IsProvidedTo a owl:ObjectProperty;
                    rdfs:domain ddhub:DWISNoun; 
                    rdfs:range ddhub:DataProvider; 
                    rdfs:subPropertyOf ddhub:DWISVerb. 
+ddhub:IsRatedBy a owl:ObjectProperty; 
+                rdfs:comment """Links a rating to the one who gave it, typically an advisor. The rater can be any node: an application that is already described as a DataProvider can reuse that same node here. It makes it possible to keep only the ratings from a given rater when several raters have rated the same signal.
+"""@EN; 
+                rdfs:domain ddhub:SignalRating; 
+                rdfs:range ddhub:DWISNoun; 
+                rdfs:subPropertyOf ddhub:DWISVerb. 
 ddhub:IsRecommendedBy a owl:ObjectProperty; 
                       rdfs:comment """Indicates that the AdvisorySystemAdvice is recommended by an Advisor
 """@EN; 
@@ -18692,6 +18698,17 @@ The SI unit for **velocity** is: metre per second with the associated unit label
 The meaningful precision of rate of penetration in the drilling context is typically: 2.77778E-05 m/min
 """@EN; 
                                         rdfs:subClassOf ddhub:MeasurableQuantity. 
+ddhub:Rates a owl:ObjectProperty; 
+            rdfs:comment """Links a rating to the signal it is about.
+"""@EN; 
+            rdfs:domain ddhub:SignalRating; 
+            rdfs:range ddhub:DrillingSignal; 
+            rdfs:subPropertyOf ddhub:DWISVerb. 
+ddhub:RatingScore a owl:DatatypeProperty, owl:FunctionalProperty; 
+                  rdfs:comment """The quality score given to the signal, between 0 (poor) and 1 (best). When several signals match the same query, those with the highest score should be used first.
+"""@EN; 
+                  rdfs:domain ddhub:SignalRating; 
+                  rdfs:range xsd:double. 
 ddhub:RealTimeDrillingDataInfrastructureCompany a owl:Class; 
                                                 rdfs:comment """A company that provides drilling-data acquisition, aggregation, transmission, WITS/WITSML services, visualization, storage, remote collaboration, or operational data delivery.
 """@EN; 
@@ -19637,6 +19654,10 @@ ddhub:SignalProcessingUnit a owl:Class;
                            rdfs:comment """Represent any signal processing applied prior to the distribution of the considered signal. Signal processing refers to e.g. noise removal, filtering..
 """@EN; 
                            rdfs:subClassOf ddhub:Transformation. 
+ddhub:SignalRating a owl:Class; 
+                   rdfs:comment """The opinion of one rater, typically an advisor, about the quality of one signal. It is used when the semantic description alone cannot tell good signals from poor ones, for example after a manual or visual inspection. A rating only expresses a preference, used to order signals: it does not state that a signal is invalid. There should be at most one rating per rater and per signal.
+"""@EN; 
+                   rdfs:subClassOf ddhub:DWISNoun. 
 ddhub:SignalUncertainty a owl:Class; 
                         rdfs:comment """Represent the uncertainty associated to a `DrillingDataPoint`.
 """@EN; 

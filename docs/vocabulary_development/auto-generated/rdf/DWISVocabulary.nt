@@ -614,6 +614,10 @@
 <http://ddhub.no/GT> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ddhub.no/ValidityCondition> .
 <http://ddhub.no/LT> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <http://ddhub.no/LT> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ddhub.no/ValidityCondition> .
+<http://ddhub.no/SignalRating> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://ddhub.no/SignalRating> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ddhub.no/DWISNoun> .
+<http://ddhub.no/DWISAttributeCardinalityRestriction> <http://www.w3.org/2002/07/owl#onProperty> <http://ddhub.no/RatingScore> .
+<http://ddhub.no/DWISAttributeCardinalityRestriction> <http://www.w3.org/2002/07/owl#onClass> <http://ddhub.no/SignalRating> .
 <http://ddhub.no/DrillingDataPoint> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <http://ddhub.no/DrillingDataPoint> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ddhub.no/DWISNoun> .
 <http://ddhub.no/DWISAttributeCardinalityRestriction> <http://www.w3.org/2002/07/owl#onProperty> <http://ddhub.no/IsValid> .
@@ -5820,6 +5824,7 @@
 <http://ddhub.no/EQ> <http://www.w3.org/2000/01/rdf-schema#comment> "A condition that is true when its left and right inputs are equal.\n"@EN .
 <http://ddhub.no/GT> <http://www.w3.org/2000/01/rdf-schema#comment> "A condition that is true when the left input is greater than the right input.\n"@EN .
 <http://ddhub.no/LT> <http://www.w3.org/2000/01/rdf-schema#comment> "A condition that is true when the left input is lower than the right input.\n"@EN .
+<http://ddhub.no/SignalRating> <http://www.w3.org/2000/01/rdf-schema#comment> "The opinion of one rater, typically an advisor, about the quality of one signal. It is used when the semantic description alone cannot tell good signals from poor ones, for example after a manual or visual inspection. A rating only expresses a preference, used to order signals: it does not state that a signal is invalid. There should be at most one rating per rater and per signal.\n"@EN .
 <http://ddhub.no/DrillingDataPoint> <http://www.w3.org/2000/01/rdf-schema#comment> "Main type of DDHub data. Represents a drilling signal. Can be a dynamic signal (linked to a ValueNode) or a static parameter.\n"@EN .
 <http://ddhub.no/PrototypeData> <http://www.w3.org/2000/01/rdf-schema#comment> "Represents a prototypical or design value of a drilling signal used for templates or baselines.\n"@EN .
 <http://ddhub.no/ActiveVolume> <http://www.w3.org/2000/01/rdf-schema#comment> "Prototype signal for ActiveVolume.\n"@EN .
@@ -8317,6 +8322,10 @@
 <http://ddhub.no/AverageDelayByRepeater> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
 <http://ddhub.no/AverageDelayByRepeater> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/Telemetry> .
 <http://ddhub.no/AverageDelayByRepeater> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#double> .
+<http://ddhub.no/RatingScore> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<http://ddhub.no/RatingScore> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
+<http://ddhub.no/RatingScore> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/SignalRating> .
+<http://ddhub.no/RatingScore> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#double> .
 <http://ddhub.no/IsValid> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
 <http://ddhub.no/IsValid> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
 <http://ddhub.no/IsValid> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/DrillingDataPoint> .
@@ -8843,6 +8852,14 @@
 <http://ddhub.no/IsValidBy> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/DWISNoun> .
 <http://ddhub.no/IsValidBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://ddhub.no/DWISNoun> .
 <http://ddhub.no/IsValidBy> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://ddhub.no/DWISVerb> .
+<http://ddhub.no/Rates> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://ddhub.no/Rates> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/SignalRating> .
+<http://ddhub.no/Rates> <http://www.w3.org/2000/01/rdf-schema#range> <http://ddhub.no/DrillingSignal> .
+<http://ddhub.no/Rates> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://ddhub.no/DWISVerb> .
+<http://ddhub.no/IsRatedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://ddhub.no/IsRatedBy> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/SignalRating> .
+<http://ddhub.no/IsRatedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://ddhub.no/DWISNoun> .
+<http://ddhub.no/IsRatedBy> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://ddhub.no/DWISVerb> .
 <http://ddhub.no/HasDomain> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
 <http://ddhub.no/HasDomain> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ddhub.no/DrillingDataPoint> .
 <http://ddhub.no/HasDomain> <http://www.w3.org/2000/01/rdf-schema#range> <http://ddhub.no/DrillingDataPoint> .
@@ -9393,6 +9410,7 @@
 <http://ddhub.no/NumberOfRepeaters> <http://www.w3.org/2000/01/rdf-schema#comment> "The number of repeaters between the source of the signal and the receiver.\n"@EN .
 <http://ddhub.no/DistanceBetweenRepeaters> <http://www.w3.org/2000/01/rdf-schema#comment> "The average distance between two repeaters. The physical quantity is Length and the unit is metre.\n"@EN .
 <http://ddhub.no/AverageDelayByRepeater> <http://www.w3.org/2000/01/rdf-schema#comment> "The average delay caused by each repeater. The physical quantity is Time and the unit is second.\n"@EN .
+<http://ddhub.no/RatingScore> <http://www.w3.org/2000/01/rdf-schema#comment> "The quality score given to the signal, between 0 (poor) and 1 (best). When several signals match the same query, those with the highest score should be used first.\n"@EN .
 <http://ddhub.no/IsValid> <http://www.w3.org/2000/01/rdf-schema#comment> "\n"@EN .
 <http://ddhub.no/Value> <http://www.w3.org/2000/01/rdf-schema#comment> "\n"@EN .
 <http://ddhub.no/TimeStampAtSource> <http://www.w3.org/2000/01/rdf-schema#comment> "this is a UTC date-time value corresponding to the time at which the value has been taken.\n"@EN .
@@ -9524,6 +9542,8 @@
 <http://ddhub.no/IsConditionLeft> <http://www.w3.org/2000/01/rdf-schema#comment> "Identifies the left-hand operand of a binary validity condition.\n"@EN .
 <http://ddhub.no/IsConditionRight> <http://www.w3.org/2000/01/rdf-schema#comment> "Identifies the right-hand operand of a binary validity condition.\n"@EN .
 <http://ddhub.no/IsValidBy> <http://www.w3.org/2000/01/rdf-schema#comment> "States that a validity condition applies to a data point or class of signals.\n"@EN .
+<http://ddhub.no/Rates> <http://www.w3.org/2000/01/rdf-schema#comment> "Links a rating to the signal it is about.\n"@EN .
+<http://ddhub.no/IsRatedBy> <http://www.w3.org/2000/01/rdf-schema#comment> "Links a rating to the one who gave it, typically an advisor. The rater can be any node: an application that is already described as a DataProvider can reuse that same node here. It makes it possible to keep only the ratings from a given rater when several raters have rated the same signal.\n"@EN .
 <http://ddhub.no/HasDomain> <http://www.w3.org/2000/01/rdf-schema#comment> "Declares the domain (e.g., depth or time interval) over which a data point is valid.\n"@EN .
 <http://ddhub.no/HasTimeIntervalDomain> <http://www.w3.org/2000/01/rdf-schema#comment> "Indicates that the domain of a data point is defined over a time interval.\n"@EN .
 <http://ddhub.no/HasValue> <http://www.w3.org/2000/01/rdf-schema#comment> "Associates a data point with its stored value.\n"@EN .
