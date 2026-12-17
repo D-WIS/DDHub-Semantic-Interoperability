@@ -327,6 +327,35 @@ DWISContextualDataBuilder:contextualDataBuilder_1
 targetData_1 IsProvidedTo contextualDataBuilder_1
 ```
 This example describes a signal that contains a json string that represent a target.
+## Rig <!-- NOUN -->
+- Display name: Rig
+- Parent class: ContextualData
+- Attributes:
+- Specialization:
+- Description: Rig is used to describe meta information about a drilling rig, i.e., what is necessary to identify it, like its name, its type and its identifier in the rig catalog. The detailed characteristics of the equipment of a rig are provided by the RigDescription.
+- Examples:
+``` dwis rig_0
+DynamicDrillingSignal:rig_0
+DrillingDataPoint: rig_1
+rig_1 BelongsToClass Rig
+rig_1 BelongsToClass JSonDataType
+rig_1 HasDynamicValue rig_0
+DrillingContractor:drillingContractor_1
+rig_1 IsProvidedBy drillingContractor_1
+DWISContextualDataBuilder:contextualDataBuilder_1
+rig_1 IsProvidedTo contextualDataBuilder_1
+```
+This example describes a signal that contains a json string that represent a rig.
+``` dwis selectedRig_0
+DynamicDrillingSignal:selectedRig_0
+DrillingDataPoint: selectedRig_1
+selectedRig_1 BelongsToClass Rig
+selectedRig_1 BelongsToClass StringDataType
+selectedRig_1 HasDynamicValue selectedRig_0
+Current:current_1
+selectedRig_1 IsCharacterizedBy current_1
+```
+This example describes a signal that identifies the rig that is currently selected as the official one, e.g., by a user in a web application.
 ## Well <!-- NOUN -->
 - Display name: Well
 - Parent class: ContextualData
@@ -724,11 +753,12 @@ stratigraphyDescription_1 IsCharacterizedBy measured_1
 ```
 ## RigDescription <!-- NOUN -->
 - Display name: Rig Description
-- Parent class: WellBoreData
+- Parent class: ContextualData
 - Attributes:
 - Specialization: 
 - Description: The rig data structure describes the characteristics of the drilling equipment and any additional equipment
-associated with non-standard drilling methods, e.g., back-pressure MPD, dual-gradient,...
+associated with non-standard drilling methods, e.g., back-pressure MPD, dual-gradient,... It is the detailed
+counterpart of the Rig noun, which only identifies a rig.
 - Examples:
 ``` dwis rigDescription_0
 DynamicDrillingSignal:rigDescription_0
@@ -741,6 +771,25 @@ rigDescription_1 IsProvidedTo contextualDataBuilder_1
 Current:current_1
 rigDescription_1 IsCharacterizedBy current_1
 ```
+## RigJobDescription <!-- NOUN -->
+- Display name: Rig Job Description
+- Parent class: WellBoreData
+- Attributes:
+- Specialization:
+- Description: Describes a dated association between a wellbore and a rig, including the job identifier, inclusive start, exclusive optional end, and job-specific drill-floor depth and its owner. This is distinct from the equipment characteristics in RigDescription. A Current description identifies the job active at the evaluation time; the authoritative JSON contract defines its fields and SI/WGS84 references.
+- Examples:
+```dwis currentRigJob
+DynamicDrillingSignal:rigJobSignal
+RigJobDescription:rigJobDescription
+rigJobDescription HasDynamicValue rigJobSignal
+WellBore:wellBore
+Rig:rig
+rigJobDescription IsRigJobForWellBore wellBore
+rigJobDescription IsRigJobOnRig rig
+Current:current
+rigJobDescription IsCharacterizedBy current
+```
+
 ## WellBoreDataCharateristic <!-- NOUN -->
 - Display name: Wellbore Data Charateristic
 - Parent class: DWISNoun
@@ -814,7 +863,7 @@ fluidDescription_1 IsCharacterizedBy measured_1
 - Parent class: WellBoreDataCharateristic
 - Attributes:
 - Specialization: 
-- Description: Current characterizes that the wellbore data is the currently selected one as the official one.
+- Description: Current characterizes that the contextual data (e.g., a wellbore description, a rig, a rig description) is the currently selected one as the official one.
 - Examples:
 ``` dwis rigDescription_0
 DynamicDrillingSignal:rigDescription_0
@@ -854,9 +903,9 @@ trajectoryDescription_1 IsCharacterizedBy measured_1
 ## IsCharacterizedBy <!-- VERB -->
 - Display name: Is Characterized By
 - Parent verb: DWISVerb
-- Subject class: WellBoreData
+- Subject class: ContextualData
 - Object class: WellBoreDataCharateristic
-- Description: this Verb is used to state some characteristics of a well bore data.
+- Description: this Verb is used to state some characteristics of a contextual data, e.g., a well bore data or a rig.
 - Examples: 
 ``` dwis trajectoryDescription_0
 DynamicDrillingSignal:trajectoryDescription_0
@@ -872,6 +921,22 @@ Extrapolated: extrapolated_1
 trajectoryDescription_1 IsCharacterizedBy extrapolated_1
 Measured:measured_1
 trajectoryDescription_1 IsCharacterizedBy measured_1
+```
+## IsDescriptionOf <!-- VERB -->
+- Display name: Is Description Of
+- Parent verb: DWISVerb
+- Subject class: ContextualData
+- Object class: ContextualData
+- Description: this Verb is used to state that a contextual data is the detailed description of the entity that another contextual data identifies, e.g., a rig description of a rig, or a wellbore architecture description of a wellbore.
+- Examples:
+``` dwis rigDescription_0
+DynamicDrillingSignal:rig_0
+Rig:rig_1
+rig_1 HasDynamicValue rig_0
+DynamicDrillingSignal:rigDescription_0
+RigDescription:rigDescription_1
+rigDescription_1 HasDynamicValue rigDescription_0
+rigDescription_1 IsDescriptionOf rig_1
 ```
 ## HasOperationalStep <!-- VERB -->
 - Display name: Has Operational Step
@@ -960,4 +1025,30 @@ rigActionPlan_1 HasOperationalStep phaseStep_1
 actionStep_1 IsAnActionOf phaseStep_1
 taskStep_1 IsATaskOf actionStep_1
 contextStep_1 IsAContextOf taskStep_1
+```
+
+## IsRigJobForWellBore <!-- VERB -->
+- Display name: Is Rig Job For Wellbore
+- Parent verb: DWISVerb
+- Subject class: RigJobDescription
+- Object class: WellBore
+- Description: Identifies the wellbore to which the rig-job description belongs. Resource UUIDs and dates are provided by the referenced JSON contract.
+- Examples:
+```dwis rigJobWellBore
+RigJobDescription:job
+WellBore:wellBore
+job IsRigJobForWellBore wellBore
+```
+
+## IsRigJobOnRig <!-- VERB -->
+- Display name: Is Rig Job On Rig
+- Parent verb: DWISVerb
+- Subject class: RigJobDescription
+- Object class: Rig
+- Description: Identifies the rig assigned to the wellbore by the rig-job description. This association does not transfer ownership of job-specific properties to the rig description.
+- Examples:
+```dwis rigJobRig
+RigJobDescription:job
+Rig:rig
+job IsRigJobOnRig rig
 ```
