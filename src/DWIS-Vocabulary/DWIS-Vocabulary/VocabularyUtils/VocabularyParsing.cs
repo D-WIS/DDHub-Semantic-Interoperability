@@ -22,489 +22,7 @@ namespace DWIS.Vocabulary.Utils
         public static string VALUE_KEYWORK = "VALUE";
         public static string COMMENT_TAG = "#";
 
-        private static List<string[]> SplitSnippet(string[] snippet, string indent)
-        {
-            List<string[]> result = new List<string[]>();
-            List<string> current = new List<string>();
-            for (int i = 0; i < snippet.Length; i++)
-            {
-                if (!string.IsNullOrEmpty(snippet[i]))
-                {
-                    if (snippet[i].StartsWith(indent))
-                    {
-                        if (current.Count > 0)
-                        {
-                            result.Add(current.ToArray());
-                            current.Clear();
-                        }
-                    }
-                    current.Add(snippet[i]);
-                }
-            }
-            if (current.Count > 0)
-            {
-                result.Add(current.ToArray());
-            }
-            return result;
-        }
 
-        private static List<string[]> SplitSnippet(string[] snippet, char indent = '-')
-        {
-            List<string[]> result = new List<string[]>();
-            List<string> current = new List<string>();
-            for (int i = 0; i < snippet.Length; i++)
-            {
-                if (!string.IsNullOrEmpty(snippet[i]))
-                {
-                    if (snippet[i][0] == indent)
-                    {
-                        if (current.Count > 0)
-                        {
-                            result.Add(current.ToArray());
-                            current.Clear();
-                        }
-                    }
-                    current.Add(snippet[i]);
-                }
-            }
-            if (current.Count > 0)
-            {
-                result.Add(current.ToArray());
-            }
-            return result;
-        }
-
-        private static bool FromMDSnippet(string[] allSnippetLines, out Noun noun)
-        {
-            noun = null;
-            if (allSnippetLines != null && allSnippetLines.Length > 0)
-            {
-                noun = new Noun();
-                string header = allSnippetLines[0];
-                if (header.StartsWith("##") && header.EndsWith(NOUN_TAG))
-                {
-                    header = header.Remove(header.Length - NOUN_TAG.Length).Remove(0, "##".Length).Trim().TrimEnd();
-
-                    noun.Name = header;
-
-                    string[] tail = allSnippetLines.Skip(1).ToArray();
-                    List<string[]> snippetItems = SplitSnippet(tail);
-
-                    foreach (string[] snippetItem in snippetItems)
-                    {
-                        UpdateFromSnippetItem(snippetItem, noun);
-                    }
-                    if (noun.Name == "DWISNoun")
-                    {
-                        noun.ParentNounName = "";
-                    }
-                    else if (noun.Name != "DWISNoun" && string.IsNullOrEmpty(noun.ParentNounName))
-                    {
-                        noun.ParentNounName = "DWISNoun";
-                    }
-                    else if (noun.ParentNounName.Contains("["))//it is a link...
-                    {
-                        noun.ParentNounName = noun.ParentNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
-                    }
-
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static bool UpdateFromSnippetItem(string[] snippetItem, Noun noun)
-        {
-            string header = snippetItem[0];
-            if (header.StartsWith("- Display name:"))
-            {
-                noun.DisplayName = header.Remove(0, "- Display name:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Parent class:"))
-            {
-                noun.ParentNounName = header.Remove(0, "- Parent class:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Description:"))
-            {
-                List<string> list = new List<string>();
-                if (snippetItem != null && snippetItem.Length > 0)
-                {
-                    string processed = header.Remove(0, "- Description:".Length).Trim().TrimEnd();
-                    if (!string.IsNullOrEmpty(processed))
-                    {
-                        list.Add(processed);
-                    }
-                }
-                for (int i = 1; i < snippetItem.Length; i++)
-                {
-                    list.Add(snippetItem[i]);
-                }
-                noun.Description = list.ToArray();
-            }
-            else if (header.StartsWith("- Examples:"))
-            {
-                List<string> list = new List<string>();
-                if (snippetItem != null && snippetItem.Length > 0)
-                {
-                    string processed = header.Remove(0, "- Examples:".Length).Trim().TrimEnd();
-                    if (!string.IsNullOrEmpty(processed))
-                    {
-                        list.Add(processed);
-                    }
-                }
-                for (int i = 1; i < snippetItem.Length; i++)
-                {
-                    list.Add(snippetItem[i]);
-                }
-                noun.Examples = list.ToArray();
-            }
-            else if (header.StartsWith("- Attributes:"))
-            {
-                var attributes = SplitSnippet(snippetItem.Skip(1).ToArray(), "  -");
-                foreach (var att in attributes)
-                {
-                    string attributeName = string.Empty;
-                    List<string> description = null;
-                    string dataType = string.Empty;
-                    bool insideDescription = false;
-                    foreach (string l in att)
-                    {
-                        if (l.StartsWith("  - "))
-                        {
-                            attributeName = l.Remove(0, "  - ".Length).Trim().TrimEnd();
-                            insideDescription = false;                         
-                        }
-                        else if (l.StartsWith("    - Description:"))
-                        {
-                            description = new List<string>() { l.Remove(0, "    - Description:".Length).Trim().TrimEnd()};
-                            insideDescription = true;
-                        }
-                        else if (l.StartsWith("    - Type:"))
-                        {
-                            dataType = l.Remove(0, "    - Type:".Length).Trim().TrimEnd();
-                            insideDescription = false;
-                        }
-                        else if (insideDescription && description != null) 
-                        {
-                            description.Add(l.Trim().TrimEnd());
-                        }
-                    }
-                    if (!string.IsNullOrEmpty(attributeName) && !string.IsNullOrEmpty(dataType))
-                    {
-                        NounAttribute nounAttribute = new NounAttribute() { Name = attributeName, Type = dataType };
-                        if (description != null && description.Count > 0)
-                        {
-                            nounAttribute.Description = description.ToArray();
-                        }
-                        if (noun.NounAttributes == null)
-                        {
-                            noun.NounAttributes = new NounAttribute[] { nounAttribute };
-                        }
-                        else
-                        {
-                            var temp = noun.NounAttributes.ToList();
-                            temp.Add(nounAttribute);
-                            noun.NounAttributes = temp.ToArray();
-                        }
-                    }
-                }
-            }
-            else if (header.StartsWith("- Specialization:"))
-            {
-                var attributesSpecialization = SplitSnippet(snippetItem.Skip(1).ToArray(), "  -");
-                foreach (var att in attributesSpecialization)
-                {
-                    string attributeName = string.Empty;
-                    string attributeValue = string.Empty;
-                    foreach (string l in att)
-                    {
-                        if (l.StartsWith("  - "))
-                        {
-                            string[] elems = l.Remove(0, "  - ".Length).Trim().TrimEnd().Split('=');
-                            attributeName = elems[0].Trim().TrimEnd();
-                            attributeValue = elems[1].Trim().TrimEnd();
-                        }
-                    }
-                    if (!string.IsNullOrEmpty(attributeName) && !string.IsNullOrEmpty(attributeValue))
-                    {
-                        SpecializedNounAttribute specializedNounAttribute = new SpecializedNounAttribute() { AttributeName = attributeName, SpecializedValue = attributeValue };
-
-                        if (noun.SpecializedNounAttributes == null)
-                        {
-                            noun.SpecializedNounAttributes = new SpecializedNounAttribute[1] { specializedNounAttribute };
-                        }
-                        else
-                        {
-                            var temp = noun.SpecializedNounAttributes.ToList();
-                            temp.Add(specializedNounAttribute);
-                            noun.SpecializedNounAttributes = temp.ToArray();
-                        }
-                    }
-                }
-            }
-            else if (header.StartsWith("- Deprecated:"))
-            {
-                string boolStr = header.Remove(0, "- Deprecated:".Length).Trim().TrimEnd();
-                bool deprecated;
-                if (Numeric.TryParse(boolStr, out deprecated))
-                {
-                    noun.IsDeprecated = deprecated;
-                }
-            }
-            else if (header.StartsWith("- Will be removed by:"))
-            {
-                string dateStr = header.Remove(0, "- Will be removed by:".Length).Trim().TrimEnd();
-                DateTime date;
-                if (Numeric.TryParse(dateStr, out date))
-                {
-                    noun.WillBeRemovedBy = date;
-                }
-            }
-            else if (header.StartsWith("- Will be removed from version:"))
-            {
-                noun.WillBeRemovedFromVersion = header.Remove(0, "- Will be removed from version:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Replaced by:"))
-            {
-                noun.ReplacedBy = header.Remove(0, "- Replaced by:".Length).Trim().TrimEnd();
-            }
-            return false;
-        }
-        private static bool UpdateFromSnippetItem(string[] snippetItem, Verb verb)
-        {
-            string header = snippetItem[0];
-            if (header.StartsWith("- Display name:"))
-            {
-                verb.DisplayName = header.Remove(0, "- Display name: ".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Parent verb:"))
-            {
-                verb.ParentVerbName = header.Remove(0, "- Parent verb: ".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Description:"))
-            {
-                List<string> list = new List<string>();
-                if (snippetItem != null && snippetItem.Length > 0)
-                {
-                    string processed = header.Remove(0, "- Description:".Length).Trim().TrimEnd();
-                    if (!string.IsNullOrEmpty(processed))
-                    {
-                        list.Add(processed);
-                    }
-                }
-                for (int i = 1; i < snippetItem.Length; i++)
-                {
-                    list.Add(snippetItem[i]);
-                }
-                verb.Description = list.ToArray();
-            }
-            else if (header.StartsWith("- Examples:"))
-            {
-                List<string> list = new List<string>(); 
-                if (snippetItem != null && snippetItem.Length > 0)
-                {
-                    string processed = header.Remove(0, "- Examples:".Length).Trim().TrimEnd();
-                    if (!string.IsNullOrEmpty (processed))
-                    {
-                        list.Add(processed);
-                    }
-                }
-                for (int i = 1; i < snippetItem.Length; i++)
-                {
-                    list.Add(snippetItem[i]);
-                }
-                verb.Examples = list.ToArray();
-            }
-            else if (header.StartsWith("- Subject class:"))
-            {
-                verb.DomainNounName = header.Remove(0, "- Subject class:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Object class:"))
-            {
-                verb.RangeNounName = header.Remove(0, "- Object class:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Min cardinality:"))
-            {
-                string card = header.Remove(0, "- Min cardinality:".Length).Trim().TrimEnd();
-                if (int.TryParse(card, out int temp))
-                {
-                    verb.MinCardinality = temp;
-                }
-            }
-            else if (header.StartsWith("- Max cardinality:"))
-            {
-                string card = header.Remove(0, "- Max cardinality:".Length).Trim().TrimEnd();
-                if (int.TryParse(card, out int temp))
-                {
-                    verb.MaxCardinality = temp;
-                }
-            }
-            else if (header.StartsWith("- Deprecated:"))
-            {
-                string boolStr = header.Remove(0, "- Deprecated: ".Length).Trim().TrimEnd();
-                bool deprecated;
-                if (Numeric.TryParse(boolStr, out deprecated))
-                {
-                    verb.IsDeprecated = deprecated;
-                }
-            }
-            else if (header.StartsWith("- Will be removed by:"))
-            {
-                string dateStr = header.Remove(0, "- Will be removed by: ".Length).Trim().TrimEnd();
-                DateTime date;
-                if (Numeric.TryParse(dateStr, out date))
-                {
-                    verb.WillBeRemovedBy = date;
-                }
-            }
-            else if (header.StartsWith("- Will be removed from version:"))
-            {
-                verb.WillBeRemovedFromVersion = header.Remove(0, "- Will be removed from version:".Length).Trim().TrimEnd();
-            }
-            else if (header.StartsWith("- Replaced by:"))
-            {
-                verb.ReplacedBy = header.Remove(0, "- Replaced by:".Length).Trim().TrimEnd();
-            }
-            return true;
-        }
-
-        private static void ExtractSnippets(string[] fileLines, out List<string[]> allSnippets)
-        {
-            allSnippets = new List<string[]>();
-            List<string> current = new List<string>();
-            bool ignore = false;
-            for (int i = 0; i < fileLines.Length; i++)
-            {
-                if (fileLines[i].StartsWith("##"))
-                {
-                    allSnippets.Add(current.ToArray());
-                    current.Clear();
-                    ignore = false;
-                }
-                else if (fileLines[i].StartsWith("#"))
-                {
-                    ignore = true;
-                }
-                if (!ignore)
-                {
-                    current.Add(fileLines[i]);
-                }
-            }
-            if (current.Count > 0)
-            {
-                allSnippets.Add(current.ToArray());
-            }
-        }
-
-
-
-        private static bool FromMDSnippet(string[] allSnippetLines, out Verb verb)
-        {
-            verb = null;
-            if (allSnippetLines != null && allSnippetLines.Length > 0)
-            {
-                verb = new Verb();
-                string header = allSnippetLines[0];
-                if (header.StartsWith("##") && header.EndsWith(VERB_TAG))
-                {
-                    header = header.Remove(header.Length - VERB_TAG.Length).Remove(0, "##".Length).Trim().TrimEnd();
-
-                    verb.Name = header;
-
-                    string[] tail = allSnippetLines.Skip(1).ToArray();
-                    List<string[]> snippetItems = SplitSnippet(tail);
-
-                    foreach (string[] snippetItem in snippetItems)
-                    {
-                        UpdateFromSnippetItem(snippetItem, verb);
-                    }
-
-                    if (verb.Name == "DWISVerb")
-                    {
-                        verb.ParentVerbName = "";
-                    }
-                    else if (verb.Name != "DWISVerb" && string.IsNullOrEmpty(verb.ParentVerbName))
-                    {
-                        verb.ParentVerbName = "DWISVerb";
-                    }
-                    else if (verb.ParentVerbName.Contains("["))//it is a link...
-                    {
-                        verb.ParentVerbName = verb.ParentVerbName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
-                    }
-                    if (string.IsNullOrEmpty(verb.DomainNounName))
-                    {
-                        verb.DomainNounName = "DWISNoun";
-                    }
-                    else if (verb.DomainNounName.Contains("["))//it is a link...
-                    {
-                        verb.DomainNounName = verb.DomainNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
-                    }
-                    if (string.IsNullOrEmpty(verb.RangeNounName))
-                    {
-                        verb.RangeNounName = "DWISNoun";
-                    }
-                    else if (verb.RangeNounName.Contains("["))//it is a link...
-                    {
-                        verb.RangeNounName = verb.RangeNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
-                    }
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static bool FromMDLines(string[] allLines, out DefinitionSet definitionSet)
-        {
-            definitionSet = null;
-            ExtractSnippets(allLines, out System.Collections.Generic.List<string[]> allSnippets);
-
-            if (allSnippets != null && allSnippets.Count > 0)
-            {
-                definitionSet = new DefinitionSet();
-                foreach (var snippet in allSnippets)
-                {
-                    if (snippet != null && snippet.Length > 0 && snippet[0].StartsWith("- Name: "))
-                    {
-                        definitionSet.Name = snippet[0].Remove(0, "- Name: ".Length).Trim().TrimEnd();
-
-                    }
-                    else if (snippet != null && snippet.Length > 0 && snippet[0].StartsWith("- Description: "))
-                    {
-                        definitionSet.SetDescription = snippet;
-                        if (snippet != null && snippet.Length > 0)
-                        {
-                            snippet[0] = snippet[0].Remove(0, "- Description:".Length).Trim().TrimEnd();
-                        }
-                    }
-                    if (VocabularyParsing.FromMDSnippet(snippet, out Noun noun))
-                    {
-                        definitionSet.Add(noun);
-                    }
-                    else if (VocabularyParsing.FromMDSnippet(snippet, out Verb verb))
-                    {
-                        definitionSet.Add(verb);
-                    }
-                }
-
-                //post processing
-                PostProcess(definitionSet);
-
-                return true;
-            }
-            return false;
-        }
-
-        private static void PostProcess(DefinitionSet definitionSet)
-        {
-            foreach (var n in definitionSet.Nouns)
-            {
-                n.DefinitionSetName = definitionSet.Name;
-            }
-            foreach (var v in definitionSet.Verbs)
-            {
-                v.DefinitionSetName = definitionSet.Name;
-            }
-        }
 
         public static bool FromMDFile(string fileName, out DefinitionSet definitionSet)
         {
@@ -852,6 +370,7 @@ namespace DWIS.Vocabulary.Utils
             }
             else return false;
         }
+     
         public static bool FromLines(string[] allLines, DWISVocabulary vocabulary, DWISInstance instance, bool fromMD = true)
         {
             if (allLines != null && allLines.Length > 0)
@@ -899,6 +418,489 @@ namespace DWIS.Vocabulary.Utils
         {
             var sub = files.Select(f => System.IO.File.ReadAllLines(f).Where(l => l.Contains(tag)).ToList()).ToList();
             return sub.SelectMany(x => x).ToList();
+        }
+
+        private static List<string[]> SplitSnippet(string[] snippet, string indent)
+        {
+            List<string[]> result = new List<string[]>();
+            List<string> current = new List<string>();
+            for (int i = 0; i < snippet.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(snippet[i]))
+                {
+                    if (snippet[i].StartsWith(indent))
+                    {
+                        if (current.Count > 0)
+                        {
+                            result.Add(current.ToArray());
+                            current.Clear();
+                        }
+                    }
+                    current.Add(snippet[i]);
+                }
+            }
+            if (current.Count > 0)
+            {
+                result.Add(current.ToArray());
+            }
+            return result;
+        }
+
+        private static List<string[]> SplitSnippet(string[] snippet, char indent = '-')
+        {
+            List<string[]> result = new List<string[]>();
+            List<string> current = new List<string>();
+            for (int i = 0; i < snippet.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(snippet[i]))
+                {
+                    if (snippet[i][0] == indent)
+                    {
+                        if (current.Count > 0)
+                        {
+                            result.Add(current.ToArray());
+                            current.Clear();
+                        }
+                    }
+                    current.Add(snippet[i]);
+                }
+            }
+            if (current.Count > 0)
+            {
+                result.Add(current.ToArray());
+            }
+            return result;
+        }
+
+        private static bool FromMDSnippet(string[] allSnippetLines, out Noun noun)
+        {
+            noun = null;
+            if (allSnippetLines != null && allSnippetLines.Length > 0)
+            {
+                noun = new Noun();
+                string header = allSnippetLines[0];
+                if (header.StartsWith("##") && header.EndsWith(NOUN_TAG))
+                {
+                    header = header.Remove(header.Length - NOUN_TAG.Length).Remove(0, "##".Length).Trim().TrimEnd();
+
+                    noun.Name = header;
+
+                    string[] tail = allSnippetLines.Skip(1).ToArray();
+                    List<string[]> snippetItems = SplitSnippet(tail);
+
+                    foreach (string[] snippetItem in snippetItems)
+                    {
+                        UpdateFromSnippetItem(snippetItem, noun);
+                    }
+                    if (noun.Name == "DWISNoun")
+                    {
+                        noun.ParentNounName = "";
+                    }
+                    else if (noun.Name != "DWISNoun" && string.IsNullOrEmpty(noun.ParentNounName))
+                    {
+                        noun.ParentNounName = "DWISNoun";
+                    }
+                    else if (noun.ParentNounName.Contains("["))//it is a link...
+                    {
+                        noun.ParentNounName = noun.ParentNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
+                    }
+
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool UpdateFromSnippetItem(string[] snippetItem, Noun noun)
+        {
+            string header = snippetItem[0];
+            if (header.StartsWith("- Display name:"))
+            {
+                noun.DisplayName = header.Remove(0, "- Display name:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Parent class:"))
+            {
+                noun.ParentNounName = header.Remove(0, "- Parent class:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Description:"))
+            {
+                List<string> list = new List<string>();
+                if (snippetItem != null && snippetItem.Length > 0)
+                {
+                    string processed = header.Remove(0, "- Description:".Length).Trim().TrimEnd();
+                    if (!string.IsNullOrEmpty(processed))
+                    {
+                        list.Add(processed);
+                    }
+                }
+                for (int i = 1; i < snippetItem.Length; i++)
+                {
+                    list.Add(snippetItem[i]);
+                }
+                noun.Description = list.ToArray();
+            }
+            else if (header.StartsWith("- Examples:"))
+            {
+                List<string> list = new List<string>();
+                if (snippetItem != null && snippetItem.Length > 0)
+                {
+                    string processed = header.Remove(0, "- Examples:".Length).Trim().TrimEnd();
+                    if (!string.IsNullOrEmpty(processed))
+                    {
+                        list.Add(processed);
+                    }
+                }
+                for (int i = 1; i < snippetItem.Length; i++)
+                {
+                    list.Add(snippetItem[i]);
+                }
+                noun.Examples = list.ToArray();
+            }
+            else if (header.StartsWith("- Attributes:"))
+            {
+                var attributes = SplitSnippet(snippetItem.Skip(1).ToArray(), "  -");
+                foreach (var att in attributes)
+                {
+                    string attributeName = string.Empty;
+                    List<string> description = null;
+                    string dataType = string.Empty;
+                    bool insideDescription = false;
+                    foreach (string l in att)
+                    {
+                        if (l.StartsWith("  - "))
+                        {
+                            attributeName = l.Remove(0, "  - ".Length).Trim().TrimEnd();
+                            insideDescription = false;
+                        }
+                        else if (l.StartsWith("    - Description:"))
+                        {
+                            description = new List<string>() { l.Remove(0, "    - Description:".Length).Trim().TrimEnd() };
+                            insideDescription = true;
+                        }
+                        else if (l.StartsWith("    - Type:"))
+                        {
+                            dataType = l.Remove(0, "    - Type:".Length).Trim().TrimEnd();
+                            insideDescription = false;
+                        }
+                        else if (insideDescription && description != null)
+                        {
+                            description.Add(l.Trim().TrimEnd());
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(attributeName) && !string.IsNullOrEmpty(dataType))
+                    {
+                        NounAttribute nounAttribute = new NounAttribute() { Name = attributeName, Type = dataType };
+                        if (description != null && description.Count > 0)
+                        {
+                            nounAttribute.Description = description.ToArray();
+                        }
+                        if (noun.NounAttributes == null)
+                        {
+                            noun.NounAttributes = new NounAttribute[] { nounAttribute };
+                        }
+                        else
+                        {
+                            var temp = noun.NounAttributes.ToList();
+                            temp.Add(nounAttribute);
+                            noun.NounAttributes = temp.ToArray();
+                        }
+                    }
+                }
+            }
+            else if (header.StartsWith("- Specialization:"))
+            {
+                var attributesSpecialization = SplitSnippet(snippetItem.Skip(1).ToArray(), "  -");
+                foreach (var att in attributesSpecialization)
+                {
+                    string attributeName = string.Empty;
+                    string attributeValue = string.Empty;
+                    foreach (string l in att)
+                    {
+                        if (l.StartsWith("  - "))
+                        {
+                            string[] elems = l.Remove(0, "  - ".Length).Trim().TrimEnd().Split('=');
+                            attributeName = elems[0].Trim().TrimEnd();
+                            attributeValue = elems[1].Trim().TrimEnd();
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(attributeName) && !string.IsNullOrEmpty(attributeValue))
+                    {
+                        SpecializedNounAttribute specializedNounAttribute = new SpecializedNounAttribute() { AttributeName = attributeName, SpecializedValue = attributeValue };
+
+                        if (noun.SpecializedNounAttributes == null)
+                        {
+                            noun.SpecializedNounAttributes = new SpecializedNounAttribute[1] { specializedNounAttribute };
+                        }
+                        else
+                        {
+                            var temp = noun.SpecializedNounAttributes.ToList();
+                            temp.Add(specializedNounAttribute);
+                            noun.SpecializedNounAttributes = temp.ToArray();
+                        }
+                    }
+                }
+            }
+            else if (header.StartsWith("- Deprecated:"))
+            {
+                string boolStr = header.Remove(0, "- Deprecated:".Length).Trim().TrimEnd();
+                bool deprecated;
+                if (Numeric.TryParse(boolStr, out deprecated))
+                {
+                    noun.IsDeprecated = deprecated;
+                }
+            }
+            else if (header.StartsWith("- Will be removed by:"))
+            {
+                string dateStr = header.Remove(0, "- Will be removed by:".Length).Trim().TrimEnd();
+                DateTime date;
+                if (Numeric.TryParse(dateStr, out date))
+                {
+                    noun.WillBeRemovedBy = date;
+                }
+            }
+            else if (header.StartsWith("- Will be removed from version:"))
+            {
+                noun.WillBeRemovedFromVersion = header.Remove(0, "- Will be removed from version:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Replaced by:"))
+            {
+                noun.ReplacedBy = header.Remove(0, "- Replaced by:".Length).Trim().TrimEnd();
+            }
+            return false;
+        }
+
+        private static bool UpdateFromSnippetItem(string[] snippetItem, Verb verb)
+        {
+            string header = snippetItem[0];
+            if (header.StartsWith("- Display name:"))
+            {
+                verb.DisplayName = header.Remove(0, "- Display name: ".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Parent verb:"))
+            {
+                verb.ParentVerbName = header.Remove(0, "- Parent verb: ".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Description:"))
+            {
+                List<string> list = new List<string>();
+                if (snippetItem != null && snippetItem.Length > 0)
+                {
+                    string processed = header.Remove(0, "- Description:".Length).Trim().TrimEnd();
+                    if (!string.IsNullOrEmpty(processed))
+                    {
+                        list.Add(processed);
+                    }
+                }
+                for (int i = 1; i < snippetItem.Length; i++)
+                {
+                    list.Add(snippetItem[i]);
+                }
+                verb.Description = list.ToArray();
+            }
+            else if (header.StartsWith("- Examples:"))
+            {
+                List<string> list = new List<string>();
+                if (snippetItem != null && snippetItem.Length > 0)
+                {
+                    string processed = header.Remove(0, "- Examples:".Length).Trim().TrimEnd();
+                    if (!string.IsNullOrEmpty(processed))
+                    {
+                        list.Add(processed);
+                    }
+                }
+                for (int i = 1; i < snippetItem.Length; i++)
+                {
+                    list.Add(snippetItem[i]);
+                }
+                verb.Examples = list.ToArray();
+            }
+            else if (header.StartsWith("- Subject class:"))
+            {
+                verb.DomainNounName = header.Remove(0, "- Subject class:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Object class:"))
+            {
+                verb.RangeNounName = header.Remove(0, "- Object class:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Min cardinality:"))
+            {
+                string card = header.Remove(0, "- Min cardinality:".Length).Trim().TrimEnd();
+                if (int.TryParse(card, out int temp))
+                {
+                    verb.MinCardinality = temp;
+                }
+            }
+            else if (header.StartsWith("- Max cardinality:"))
+            {
+                string card = header.Remove(0, "- Max cardinality:".Length).Trim().TrimEnd();
+                if (int.TryParse(card, out int temp))
+                {
+                    verb.MaxCardinality = temp;
+                }
+            }
+            else if (header.StartsWith("- Deprecated:"))
+            {
+                string boolStr = header.Remove(0, "- Deprecated: ".Length).Trim().TrimEnd();
+                bool deprecated;
+                if (Numeric.TryParse(boolStr, out deprecated))
+                {
+                    verb.IsDeprecated = deprecated;
+                }
+            }
+            else if (header.StartsWith("- Will be removed by:"))
+            {
+                string dateStr = header.Remove(0, "- Will be removed by: ".Length).Trim().TrimEnd();
+                DateTime date;
+                if (Numeric.TryParse(dateStr, out date))
+                {
+                    verb.WillBeRemovedBy = date;
+                }
+            }
+            else if (header.StartsWith("- Will be removed from version:"))
+            {
+                verb.WillBeRemovedFromVersion = header.Remove(0, "- Will be removed from version:".Length).Trim().TrimEnd();
+            }
+            else if (header.StartsWith("- Replaced by:"))
+            {
+                verb.ReplacedBy = header.Remove(0, "- Replaced by:".Length).Trim().TrimEnd();
+            }
+            return true;
+        }
+
+        private static void ExtractSnippets(string[] fileLines, out List<string[]> allSnippets)
+        {
+            allSnippets = new List<string[]>();
+            List<string> current = new List<string>();
+            bool ignore = false;
+            for (int i = 0; i < fileLines.Length; i++)
+            {
+                if (fileLines[i].StartsWith("##"))
+                {
+                    allSnippets.Add(current.ToArray());
+                    current.Clear();
+                    ignore = false;
+                }
+                else if (fileLines[i].StartsWith("#"))
+                {
+                    ignore = true;
+                }
+                if (!ignore)
+                {
+                    current.Add(fileLines[i]);
+                }
+            }
+            if (current.Count > 0)
+            {
+                allSnippets.Add(current.ToArray());
+            }
+        }
+
+        private static bool FromMDSnippet(string[] allSnippetLines, out Verb verb)
+        {
+            verb = null;
+            if (allSnippetLines != null && allSnippetLines.Length > 0)
+            {
+                verb = new Verb();
+                string header = allSnippetLines[0];
+                if (header.StartsWith("##") && header.EndsWith(VERB_TAG))
+                {
+                    header = header.Remove(header.Length - VERB_TAG.Length).Remove(0, "##".Length).Trim().TrimEnd();
+
+                    verb.Name = header;
+
+                    string[] tail = allSnippetLines.Skip(1).ToArray();
+                    List<string[]> snippetItems = SplitSnippet(tail);
+
+                    foreach (string[] snippetItem in snippetItems)
+                    {
+                        UpdateFromSnippetItem(snippetItem, verb);
+                    }
+
+                    if (verb.Name == "DWISVerb")
+                    {
+                        verb.ParentVerbName = "";
+                    }
+                    else if (verb.Name != "DWISVerb" && string.IsNullOrEmpty(verb.ParentVerbName))
+                    {
+                        verb.ParentVerbName = "DWISVerb";
+                    }
+                    else if (verb.ParentVerbName.Contains("["))//it is a link...
+                    {
+                        verb.ParentVerbName = verb.ParentVerbName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
+                    }
+                    if (string.IsNullOrEmpty(verb.DomainNounName))
+                    {
+                        verb.DomainNounName = "DWISNoun";
+                    }
+                    else if (verb.DomainNounName.Contains("["))//it is a link...
+                    {
+                        verb.DomainNounName = verb.DomainNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
+                    }
+                    if (string.IsNullOrEmpty(verb.RangeNounName))
+                    {
+                        verb.RangeNounName = "DWISNoun";
+                    }
+                    else if (verb.RangeNounName.Contains("["))//it is a link...
+                    {
+                        verb.RangeNounName = verb.RangeNounName.Split(new char[] { '[', ']' }, System.StringSplitOptions.RemoveEmptyEntries)[0];
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool FromMDLines(string[] allLines, out DefinitionSet definitionSet)
+        {
+            definitionSet = null;
+            ExtractSnippets(allLines, out System.Collections.Generic.List<string[]> allSnippets);
+
+            if (allSnippets != null && allSnippets.Count > 0)
+            {
+                definitionSet = new DefinitionSet();
+                foreach (var snippet in allSnippets)
+                {
+                    if (snippet != null && snippet.Length > 0 && snippet[0].StartsWith("- Name: "))
+                    {
+                        definitionSet.Name = snippet[0].Remove(0, "- Name: ".Length).Trim().TrimEnd();
+
+                    }
+                    else if (snippet != null && snippet.Length > 0 && snippet[0].StartsWith("- Description: "))
+                    {
+                        definitionSet.SetDescription = snippet;
+                        if (snippet != null && snippet.Length > 0)
+                        {
+                            snippet[0] = snippet[0].Remove(0, "- Description:".Length).Trim().TrimEnd();
+                        }
+                    }
+                    if (VocabularyParsing.FromMDSnippet(snippet, out Noun noun))
+                    {
+                        definitionSet.Add(noun);
+                    }
+                    else if (VocabularyParsing.FromMDSnippet(snippet, out Verb verb))
+                    {
+                        definitionSet.Add(verb);
+                    }
+                }
+
+                //post processing
+                PostProcess(definitionSet);
+
+                return true;
+            }
+            return false;
+        }
+
+        private static void PostProcess(DefinitionSet definitionSet)
+        {
+            foreach (var n in definitionSet.Nouns)
+            {
+                n.DefinitionSetName = definitionSet.Name;
+            }
+            foreach (var v in definitionSet.Verbs)
+            {
+                v.DefinitionSetName = definitionSet.Name;
+            }
         }
     }
 }
